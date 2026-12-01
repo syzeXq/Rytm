@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6f2">
+  <meta name="description" content="Ритм — особистий простір для щоденних звичок і спостережень.">
+  <title>Ритм — щоденник звичок</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <script>
+    let preference;
+    try { preference = localStorage.getItem('healthplan-theme'); } catch {}
+    document.documentElement.dataset.theme = preference === 'light' || preference === 'dark'
+      ? preference : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  </script>
+  <link rel="stylesheet" href="styles.css">
+  <script src="storage.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">До основного вмісту</a>
+  <aside class="sidebar">
+    <a class="brand" href="#today" aria-label="Ритм — Сьогодні">
+      <span class="brand-mark" data-icon="rhythm"></span>
+      <span class="brand-copy"><strong>Ритм</strong><span>Щоденник звичок</span></span>
+    </a>
+    <nav class="navigation" aria-label="Основні розділи">
+      <a href="#today" data-page="today"><span data-icon="today"></span><span>Сьогодні</span></a>
+      <a href="#habits" data-page="habits"><span data-icon="habits"></span><span>Звички</span></a>
+      <a href="#stats" data-page="stats"><span data-icon="chart"></span><span>Статистика</span></a>
+    </nav>
+    <div class="sidebar-tools">
+      <button class="quiet-button journal-trigger" type="button" data-open-journal><span data-icon="book"></span><span>Щоденник</span></button>
+      <button class="quiet-button theme-trigger" id="theme-toggle" type="button" data-theme-control><span data-theme-icon></span><span class="theme-label"></span></button>
+      <a class="credit" href="healthplan.html"><span class="avatar" aria-hidden="true">ІЧ</span><span><strong>Чорновіл Іван</strong><small>Про проєкт · 11-А клас</small></span></a>
+    </div>
+  </aside>
+
+  <header class="mobile-header">
+    <a class="brand" href="#today" aria-label="Ритм — Сьогодні"><span class="brand-mark" data-icon="rhythm"></span><strong>Ритм</strong></a>
+    <div class="mobile-tools">
+      <button class="icon-button" type="button" data-open-journal aria-label="Щоденник" title="Щоденник"><span data-icon="book"></span></button>
+      <button class="icon-button" type="button" data-theme-control><span data-theme-icon></span></button>
+    </div>
+  </header>
+
+  <main class="workspace" id="main" tabindex="-1">
+    <p class="storage-warning" id="storage-warning" role="status" hidden></p>
+    <section class="screen" id="today" aria-labelledby="today-title">
+      <header class="page-head">
+        <div><p class="date-line"><span data-icon="calendar"></span><time id="current-date"></time></p><h1 id="today-title" tabindex="-1">Сьогодні</h1></div>
+        <button class="button primary empty-daily" type="button" data-add id="today-add"><span data-icon="plus"></span>Додати звичку</button>
+      </header>
+      <div class="today-grid">
+        <section class="panel focus-panel" aria-labelledby="today-list-title">
+          <header class="panel-heading"><h2 id="today-list-title">План на день</h2><span class="panel-count" id="today-total"></span></header>
+          <ul class="habit-list" id="today-list"></ul>
+          <div class="empty today-empty" id="today-empty">
+            <div class="empty-art" aria-hidden="true"><span></span><span></span><i data-icon="check"></i></div>
+            <h3 id="today-empty-title">Тут будуть ваші звички</h3>
+            <p id="today-empty-text">Додайте звичку, яку хочете зробити частиною свого дня.</p>
+            <button class="button primary" type="button" data-add><span data-icon="plus"></span>Додати звичку</button>
+          </div>
+        </section>
+        <section class="progress-card" aria-labelledby="progress-title">
+          <div class="progress-heading"><span class="progress-icon" data-icon="target"></span><h2 id="progress-title">Прогрес за сьогодні</h2></div>
+          <div class="daily-ring" id="daily-ring" role="progressbar" aria-labelledby="progress-title" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <svg class="ring-svg" viewBox="0 0 208 208" aria-hidden="true">
+              <circle class="ring-outer" cx="104" cy="104" r="102"/>
+              <circle class="ring-track" cx="104" cy="104" r="89"/>
+              <circle class="ring-fill" id="ring-fill" cx="104" cy="104" r="89" pathLength="100"/>
+            </svg>
+            <div class="ring-content" aria-hidden="true"><div><span id="progress-number">0</span><span class="percent-sign">%</span></div><span class="ring-label">виконано</span></div>
+          </div>
+          <div class="progress-footer" aria-live="polite" aria-atomic="true"><span class="progress-status-mark" id="progress-status-icon" data-icon="check"></span><span id="progress-status">На сьогодні нічого не заплановано</span></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="screen" id="habits" aria-labelledby="habits-title" hidden>
+      <header class="page-head"><h1 id="habits-title" tabindex="-1">Звички</h1><button class="button primary" id="habits-add" type="button" data-add><span data-icon="plus"></span>Додати звичку</button></header>
+      <div class="panel manage-panel">
+        <header class="panel-heading"><h2>Активні звички</h2><span class="panel-count" id="active-total"></span></header>
+        <ul class="habit-list" id="active-habits"></ul>
+        <div class="empty compact-empty" id="habits-empty"><span class="empty-icon" data-icon="habits"></span><h3>Поки що немає активних звичок</h3><p>Почніть із однієї дії, яку хочете повторювати.</p><button class="button primary" type="button" data-add><span data-icon="plus"></span>Додати звичку</button></div>
+      </div>
+      <details class="panel archive-panel" id="archive-panel" hidden>
+        <summary class="panel-heading"><span data-icon="archive"></span><h2>Архів</h2><span class="panel-count" id="archive-total"></span><span class="chevron" data-icon="chevron"></span></summary>
+        <ul class="habit-list" id="archived-habits"></ul>
+      </details>
+    </section>
+
+    <section class="screen" id="stats" aria-labelledby="stats-title" hidden>
+      <header class="page-head"><h1 id="stats-title" tabindex="-1">Статистика</h1><div class="segmented" role="group" aria-label="Період статистики"><button type="button" data-period="7" aria-pressed="true">7 днів</button><button type="button" data-period="30" aria-pressed="false">30 днів</button></div></header>
+      <div class="panel empty stats-empty" id="stats-empty"><span class="empty-icon" data-icon="chart"></span><h2>Ще немає даних за цей період</h2><p>Статистика з’явиться, коли на цей період будуть заплановані звички.</p></div>
+      <div id="stats-content" hidden>
+        <div class="metric-grid">
+          <article class="panel metric"><div><span class="metric-icon" data-icon="target"></span><h2>Виконання</h2></div><strong id="stats-rate"></strong><p id="stats-ratio"></p></article>
+          <article class="panel metric"><div><span class="metric-icon" data-icon="calendar"></span><h2>Найкращий день</h2></div><strong id="stats-best"></strong><p id="stats-best-detail"></p></article>
+        </div>
+        <figure class="panel chart-panel">
+          <figcaption class="panel-heading"><div><h2>Активність за днями</h2><p id="chart-period"></p></div></figcaption>
+          <p class="chart-legend"><span aria-hidden="true"></span>Виконано від запланованого, %</p>
+          <div class="chart-frame" aria-hidden="true"><div class="chart-scale"><span>100%</span><span>50%</span><span>0%</span></div><div class="chart-plot" id="chart-plot"></div></div>
+          <p class="chart-note">Крапка — 0% виконано. Риска — день без плану.</p>
+          <details class="chart-details"><summary>Дані за днями</summary><div id="chart-table"></div></details>
+        </figure>
+      </div>
+    </section>
+
+    <footer class="mobile-credit"><a href="healthplan.html">Автор проєкту — Чорновіл Іван, 11-А клас</a></footer>
+  </main>
+
+  <dialog id="welcome" aria-labelledby="welcome-title" aria-describedby="welcome-description">
+    <div class="welcome-inner">
+      <span class="brand-mark welcome-mark" data-icon="rhythm"></span>
+      <h2 id="welcome-title">Вітаємо в Ритмі!</h2>
+      <p id="welcome-description">Відстежуйте звички у власному темпі. Оберіть оформлення, з яким вам зручно.</p>
+      <div class="theme-options" role="group" aria-label="Вибір оформлення">
+        <button class="theme-option" type="button" data-choice="light" aria-pressed="false"><span class="theme-preview preview-light" aria-hidden="true"><i></i><span><b></b><b></b><b></b></span><em></em></span><span>Світла</span></button>
+        <button class="theme-option" type="button" data-choice="dark" aria-pressed="false"><span class="theme-preview preview-dark" aria-hidden="true"><i></i><span><b></b><b></b><b></b></span><em></em></span><span>Темна</span></button>
+      </div>
+      <button class="button primary welcome-start" id="welcome-start" type="button" autofocus>Почати</button>
+      <p class="welcome-credit">Створив Чорновіл Іван, учень 11-А класу</p>
+    </div>
+  </dialog>
+
+  <dialog id="habit-dialog" aria-labelledby="habit-dialog-title">
+    <form id="habit-form" novalidate>
+      <div class="dialog-heading"><h2 id="habit-dialog-title">Нова звичка</h2><button class="icon-button" type="button" data-close aria-label="Закрити"><span data-icon="close"></span></button></div>
+      <div class="form-field"><label for="habit-name">Назва</label><input id="habit-name" name="name" type="text" placeholder="Наприклад, читати 10 хвилин" required autofocus aria-describedby="habit-name-error" autocomplete="off"><p class="field-error" id="habit-name-error" hidden></p></div>
+      <fieldset class="form-field"><legend>Іконка</legend><div class="icon-choices" id="icon-choices"></div></fieldset>
+      <fieldset class="form-field" aria-describedby="habit-days-error"><legend>Дні повторення</legend><div class="day-choices" id="day-choices"></div><p class="field-error" id="habit-days-error" hidden></p></fieldset>
+      <div class="dialog-actions"><button class="button secondary" type="button" data-close>Скасувати</button><button class="button primary" type="submit">Зберегти звичку</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="journal" aria-labelledby="journal-title">
+    <div class="dialog-heading"><h2 id="journal-title">Щоденник спостережень</h2><button class="icon-button" type="button" data-close aria-label="Закрити"><span data-icon="close"></span></button></div>
+    <form id="journal-form">
+      <div class="form-field"><label for="journal-date">Дата запису</label><input id="journal-date" type="date" required></div>
+      <fieldset class="form-field" id="journal-habits-field" hidden><legend>Звички за день</legend><div class="journal-habits" id="journal-habits"></div></fieldset>
+      <div class="journal-fields">
+        <div class="form-field"><label for="journal-sleep">Сон, год</label><input id="journal-sleep" type="number" min="0" max="24" step="0.25"></div>
+        <div class="form-field"><label for="journal-move">Активність, хв</label><input id="journal-move" type="number" min="0" max="1440" step="1"></div>
+        <div class="form-field"><label for="journal-mood">Самопочуття</label><select id="journal-mood"><option value="">Не оцінено</option><option value="1">1 — дуже погане</option><option value="2">2 — погане</option><option value="3">3 — задовільне</option><option value="4">4 — добре</option><option value="5">5 — відмінне</option></select></div>
+      </div>
+      <div class="form-field"><label for="journal-note">Спостереження</label><textarea id="journal-note" rows="3"></textarea></div>
+      <div class="dialog-actions"><button class="button secondary" id="journal-clear" type="button">Очистити день</button><button class="button primary" type="submit">Зберегти запис</button></div>
+    </form>
+    <p class="journal-status" id="journal-status" role="status"></p>
+    <details class="journal-summary"><summary>Середні показники за 7 днів</summary><dl id="journal-averages"></dl></details>
+    <div class="journal-transfer"><button class="button secondary" id="import-trigger" type="button"><span data-icon="upload"></span>Імпорт CSV</button><input id="import-file" type="file" accept=".csv,text/csv" hidden><button class="button secondary" id="export" type="button"><span data-icon="download"></span>Експорт CSV</button></div>
+  </dialog>
+  <p class="toast" id="toast" role="status" hidden></p>
+</body>
+</html>
